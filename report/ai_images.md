@@ -1,7 +1,23 @@
 # Ảnh sinh bằng AI
 
-- Model / công cụ:
+- Model / công cụ: Stable Diffusion v1.5 (`stable-diffusion-v1-5/stable-diffusion-v1-5`, thư viện diffusers) chạy trên Kaggle GPU T4; 768×432, 30 bước, seed = 1000 × số nhóm + thứ tự ảnh. Giấy phép model: CreativeML OpenRAIL-M.
 - Prompt (ghi các prompt đã dùng):
-- Số ảnh sinh ra:            Số ảnh giữ lại:
+  - Phần đầu chung: `realistic dashcam photo, Vietnam, `
+  - Negative prompt: `cartoon, painting, deformed, distorted face, extra limbs, blurry, watermark, text, aerial view`
+  - Mỗi nhóm dùng xen kẽ hai prompt:
+  - G1: `residential street, child stepping out from behind a parked bus` / `school street, small child crossing in front of a parked bus, afternoon`
+  - G2: `Hanoi street at night, heavy rain, pedestrian crossing, wet road reflections` / `city intersection at night, heavy rain, person with umbrella crossing, car headlights`
+  - G3: `narrow alley, parked cars, people walking, daytime` / `narrow old quarter street, parked van, pedestrians, daytime`
+  - G4: `road in dense fog, bus and cars ahead, person on roadside` / `road at sunset, strong backlight, sun glare, bus ahead, pedestrian`
+  - G5: `crowded city street at rush hour, buses, cars, pedestrians` / `busy intersection in the evening, traffic jam, bus, cars, people crossing`
+- Số ảnh sinh ra: 40 (8 ảnh mỗi nhóm). Số ảnh giữ lại: 23 (G1: 5, G2: 4, G3: 5, G4: 4, G5: 5). Loại 17 ảnh, trong đó 2 ảnh (g1_03, g2_05) bị xóa khi chạy thử lệnh lọc, trước khi xem xét.
+- Gán nhãn: 82 box (person 40, car 37, bus 5); g2_03 và g4_01 không có box. Quy ước: người lái xe hai bánh gán person, không gán xe; xe ba bánh có thùng kín và xe khách cỡ nhỏ gán car; bỏ vật quá nhỏ hoặc nhòe.
 - Lỗi thường gặp ở ảnh AI:
+  - Không đúng tình huống trong prompt: G1 không rõ cảnh trẻ em ló ra từ sau xe buýt; G2 thiếu người đi bộ băng qua trong mưa; nhiều ảnh G4 gần như đường trống.
+  - Ảnh đêm bị nhòe, bokeh hoặc vệt đèn phơi sáng dài, khó nhận ra vật.
+  - Hình dạng xe méo hoặc lai giữa nhiều loại, khó chọn lớp car hay bus.
+  - Người và xe ở xa dính vào nhau, mất chi tiết; chữ trên biển hiệu và biển số vô nghĩa.
+  - Một số ảnh nhìn từ trên cao hoặc sát mặt đường, không giống góc dashcam.
 - So với ảnh CARLA, ảnh AI hơn gì và kém gì:
+  - Hơn: bối cảnh đa dạng hơn (hẻm, phố đông, đường núi, đêm mưa); nhiều xe máy, người và loại xe gần với đường phố Việt Nam; mưa, sương, ngược sáng thể hiện rõ hơn trong nhiều ảnh.
+  - Kém: không có nhãn tự động, mask hay visibility nên phải gán tay; khó điều khiển vị trí vật và tình huống; hình học và chi tiết hay sai. CARLA nhất quán, tái lập được và có nhãn sẵn nhưng cảnh lặp lại và mật độ thưa.
